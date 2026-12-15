@@ -48,7 +48,7 @@ const part: Check = (v) => {
 /** Validate stored payloads before projections or resumption can interpret them as events. */
 const EVENT_FIELDS: Record<SessionEvent['kind'], Fields> = {
   order: {
-    text: string, mapContext: string, mapId: optional(string),
+    text: string, mapContext: string, mapId: optional(string), contextId: optional(string),
     region: optional((v) => rect(v) && record(v) && index(v.count)),
   },
   assistant: {

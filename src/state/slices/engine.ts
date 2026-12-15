@@ -9,6 +9,8 @@
  * brush away (`selectionFields`), so this slice reads and writes the edit slice (`Deps` below).
  */
 import { readPref, writePref } from '../../platform/storage/prefs';
+import { PERSONAL } from '../../platform/build/personal';
+import { designIdFor } from '../../core/model/design-id';
 import { isOverBudget } from '../../core/model/load';
 import { getMapStats } from '../map-stats';
 import type { StateCreator } from 'zustand';
@@ -194,6 +196,7 @@ export const createEngineSlice: StateCreator<EngineSlice & Deps, [], [], EngineS
     initMap: (template, registry) => get().loadMap(createGridState(template), registry),
 
     loadMap: (gridState, registry) => {
+      if (PERSONAL) designIdFor(gridState);
       // An overloaded map opens with the limit off for itself only; the preference stays the user's.
       const overloaded = [...getMapStats(gridState).chunks.values()].some((chunk) => isOverBudget(chunk.load));
       gridState.ignoreChunkLoad = overloaded || !readPref('enforceChunkLoad');

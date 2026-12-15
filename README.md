@@ -7,6 +7,8 @@
 
 **English | [简体中文](./docs/README.zh-CN.md)**
 
+**[Windows 自用版 · 安装、Magpie、设计工作区与局域网查看](./local-magpie/README.md)**
+
 _A browser-based map planner for **[Petit Planet](https://planet.hoyoverse.com/en-us/home)**, with validation against the game's building rules._
 
 [![Play at petitmaker.cc](https://img.shields.io/badge/%E2%96%B6%20Play-petitmaker.cc-FFB347?style=flat-square&labelColor=43413F)](https://petitmaker.cc/)

@@ -86,8 +86,8 @@ function PanelColumn({ open, hosted = false, veiled = false }: PanelColumnProps)
   const ready = connectionReady(settings);
   const model = settings.model[settings.provider] ?? '';
   const template = useEditorStore((s) => s.gridState?.template);
-  const liveMapId = template?.id;
   const grid = useEditorStore((s) => s.gridState);
+  const liveMapId = grid?.designId ?? template?.id;
   const mapName = usePlanetName(template);
   const undoDepth = useUndoDepth(epoch);
 

@@ -8,15 +8,16 @@ import type { Translate } from '../../../i18n/keys';
 import { amplitude, cssMotion, framerMotion } from '../../design/motion';
 import { font, radii } from '../../design/styles';
 import { roleFont, roleWeight } from '../../design/text-weight';
-import { DANGER_DEEP, INK } from '../../design/tokens';
+import { ACTIVE, DANGER_DEEP, INK } from '../../design/tokens';
 import { windowPill } from '../../design/window-skin';
+import { ActionButton } from '../../primitives/ActionButton';
 import { Pill } from '../../primitives/Pill';
 import { TimedButton } from '../../primitives/TimedButton';
 import { Icon } from '../parts/sprite';
 import { splitOnToken, type DeskSeat, type Face } from '../derive/desk-face';
 import type { RepairAct } from '../../../agent/panel';
 import { IconButton } from '../parts/IconButton';
-import { metaInk, recede, statePaper } from '../panel-skin';
+import { metaInk, panelTint, recede, statePaper } from '../panel-skin';
 import { timedHint } from '../../chrome/timed-hint';
 
 /** Status-card height in pixels. */
@@ -34,6 +35,16 @@ const BETA_TAG: CSSProperties = {
   lineHeight: 1, letterSpacing: 0.5,
   color: 'inherit', opacity: recede.still,
   pointerEvents: 'none', userSelect: 'none',
+};
+
+/** Reserve a column in the fixed-height card so both buttons stay clear of the word deck. */
+const TOOL_COLUMN: CSSProperties = {
+  flex: '0 0 54px', display: 'flex', flexDirection: 'column', gap: 3,
+};
+const TOOL_BUTTON: CSSProperties = {
+  height: 22,
+  padding: 0, border: 'none', borderRadius: radii.pill, color: INK,
+  fontFamily: font.family, ...roleFont('small'), lineHeight: 1, whiteSpace: 'nowrap',
 };
 
 /** The card's primary line. */
@@ -95,19 +106,35 @@ interface StatusCardProps {
   t: Translate;
   onSeat(act: 'pause' | 'stop' | 'resume'): void;
   onManage?: () => void;
+  onMemory?: () => void;
+  onWorkspace?: () => void;
   onRetryNow?: () => void;
   onCardAct?: (act: RepairAct) => void;
 }
 
 export function StatusCard({
   face, seat, seatRef, gear, allowAll, reduced, t,
-  onSeat, onManage, onRetryNow, onCardAct,
+  onSeat, onManage, onMemory, onWorkspace, onRetryNow, onCardAct,
 }: StatusCardProps) {
   const ink = face.paper === 'danger' ? DANGER_DEEP : INK;
   const factInk = face.paper === 'danger' ? metaInk.danger : metaInk.fact;
   // Action faces reserve their second line for controls rather than metadata.
   const acting = face.kind !== 'plain';
   const solo = !acting && face.meta === undefined && !allowAll;
+  const tools = onWorkspace || onMemory;
+  const badge = (
+    <>
+      <span data-testid="dock-beta" aria-hidden="true" style={tools ? { ...BETA_TAG, position: 'static' } : BETA_TAG}>
+        {t('app.beta')}
+      </span>
+      <motion.span key={face.glyph} data-testid="dock-glyph" data-icon={face.glyph}
+        style={tools ? { ...GLYPH_SLOT, width: 18, height: 18 } : GLYPH_SLOT}
+        initial={reduced ? false : { opacity: 1 - amplitude('panel.status.update') }}
+        animate={{ opacity: 1 }} transition={framerMotion('panel.status.update')}>
+        <Icon id={face.glyph} size={tools ? 18 : 20} />
+      </motion.span>
+    </>
+  );
 
   return (
     <div
@@ -122,7 +149,7 @@ export function StatusCard({
         height: STATUS_CARD_HEIGHT,
         boxSizing: 'border-box',
         borderRadius: radii.md,
-        padding: '0 8px 0 14px',
+        padding: tools ? '0 8px' : '0 8px 0 14px',
         display: 'flex',
         alignItems: 'center',
         gap: 8,
@@ -133,13 +160,23 @@ export function StatusCard({
         transition: cssMotion('panel.dock.paper', ['background-color'], reduced),
       }}
     >
-      <span data-testid="dock-beta" aria-hidden="true" style={BETA_TAG}>{t('app.beta')}</span>
-
-      <motion.span key={face.glyph} data-testid="dock-glyph" data-icon={face.glyph} style={GLYPH_SLOT}
-        initial={reduced ? false : { opacity: 1 - amplitude('panel.status.update') }}
-        animate={{ opacity: 1 }} transition={framerMotion('panel.status.update')}>
-        <Icon id={face.glyph} size={20} />
-      </motion.span>
+      {tools ? (
+        <div style={TOOL_COLUMN}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>{badge}</div>
+          {onWorkspace && (
+            <ActionButton data-testid="agent-workspace" aria-haspopup="dialog" onClick={onWorkspace}
+              fill={ACTIVE} style={TOOL_BUTTON}>
+              工作区
+            </ActionButton>
+          )}
+          {onMemory && (
+            <ActionButton data-testid="agent-memory" aria-haspopup="dialog" onClick={onMemory}
+              fill={panelTint.chip} hoverFill={ACTIVE} style={TOOL_BUTTON}>
+              记忆
+            </ActionButton>
+          )}
+        </div>
+      ) : badge}
 
       <div
         data-testid="dock-col-words"

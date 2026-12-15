@@ -5,6 +5,10 @@ node_modules/
 dist/
 dist-lite/
 dist-taptap/
+local-magpie/lan-dist/
+local-magpie/lan-next/
+local-magpie/build-*/
+local-magpie/PetitMaker.ico
 artifacts/
 *.zip
 

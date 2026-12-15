@@ -15,6 +15,8 @@ const TOOL_ICONS: Record<ToolName, IconId> = {
   update_plan: 'pw-plan',
   list_app_actions: 'pw-inspect',
   run_app_action: 'pw-settings',
+  read_memory: 'pw-inspect',
+  update_memory: 'pw-note',
   suggest_reply: 'pw-send',
   paint_terrain: 'pw-terrain-raise',
   erase_terrain: 'pw-eraser',

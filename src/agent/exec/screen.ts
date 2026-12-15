@@ -3,6 +3,7 @@
  * and typed gate answers. A refused text answers the refusal line in the editor's language.
  */
 import { withDeadline } from '../../platform/async/abort';
+import { PERSONAL } from '../../platform/build/personal';
 import { ReviewWorkerLease, reviewLongText } from '../../pipelines/moderation';
 import { translateFor } from '../../i18n/context';
 import { isLocale } from '../../core/model/locale';
@@ -31,5 +32,6 @@ function refusalText(uiLocale: string | undefined): string {
 
 /** `LoopDeps.screen`: the refusal line for a refused text, null for an allowed one. */
 export async function screenText(text: string, uiLocale: string | undefined): Promise<string | null> {
+  if (PERSONAL) return null;
   return (await textRefused(text)) ? refusalText(uiLocale) : null;
 }

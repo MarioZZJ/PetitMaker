@@ -283,6 +283,10 @@ interface MapSessionFields {
  *   (rules/chunk-load.ts).
  */
 export interface GridState extends MapSessionFields {
+  /** Stable per design in the personal edition. Never contains the notes themselves. */
+  designId?: string;
+  /** Last disk revision this live copy is based on. */
+  workspaceRevision?: string;
   template: MapTemplate;
   cells: MacroCell[][];
   objects: Map<string, PlacedObject>;

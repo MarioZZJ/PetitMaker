@@ -12,7 +12,8 @@ export const TILE_SIZE = 64;
  *  half-cell samples. */
 export const QUADRANT_PX = TILE_SIZE / 2;
 
-export const ZOOM_MIN = 0.05;
+// A full island at the desktop minimum is wider than most portrait phone screens.
+export const ZOOM_MIN = import.meta.env?.MODE === 'lan' ? 0.01 : 0.05;
 export const ZOOM_MAX = 4.0;
 
 /** Camera pan bound: at least this many css px of map (or half the map, when it renders smaller)

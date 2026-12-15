@@ -18,6 +18,8 @@ export const TOOL_NAMES = [
   PROTOCOL.plan,
   'list_app_actions',
   'run_app_action',
+  'read_memory',
+  'update_memory',
   PROTOCOL.reply,
   'paint_terrain',
   'erase_terrain',

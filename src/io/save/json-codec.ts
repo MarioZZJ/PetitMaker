@@ -1,4 +1,6 @@
 import { attributedNotes } from '../../state/notes-attribution';
+import { isDesignId } from '../../core/model/design-id';
+import { PERSONAL } from '../../platform/build/personal';
 import { readImageAttribution } from './image-attribution';
 import { ImportError } from './import-error';
 import { rleDecode } from './rle';
@@ -75,7 +77,11 @@ export function buildSaveFile(state: GridState, camera?: PersistedCamera): SaveF
     cells,
     objects: objectList,
     ...(footprints ? { footprints } : {}),
-    metadata: { savedAt: new Date().toISOString() },
+    metadata: {
+      savedAt: new Date().toISOString(),
+      ...(PERSONAL && state.designId ? { designId: state.designId } : {}),
+      ...(PERSONAL && state.workspaceRevision ? { workspaceRevision: state.workspaceRevision } : {}),
+    },
     ...(isCustomTemplate(template) ? { template: serializeTemplate(template) } : {}),
     // Taint kept for an object a load took off the map (for its return) is not the map's to save.
     ...(state.provenance ? { provenance: serializeProvenance(state.provenance, (id) => objects.has(id)) } : {}),
@@ -152,6 +158,9 @@ export function decodeSave(parsed: ParsedSave, resized?: Set<string>): GridState
   for (const o of templateLandmarkObjects(template)) objects.set(o.id, o);
 
   const result: GridState = {
+    ...(PERSONAL && isDesignId(save.metadata?.designId) ? { designId: save.metadata.designId } : {}),
+    ...(PERSONAL && isDesignId(save.metadata?.designId) && isDesignId(save.metadata?.workspaceRevision)
+      ? { workspaceRevision: save.metadata.workspaceRevision } : {}),
     template,
     cells,
     objects,

@@ -41,7 +41,7 @@ export interface SaveFile {
   objects: SaveObject[];
   /** The footprints of the items in `objects` that differ from the baseline (`save/footprints.ts`). */
   footprints?: unknown;
-  metadata: { savedAt: string };
+  metadata: { savedAt: string; designId?: string; workspaceRevision?: string };
   provenance?: SerializedProvenance;
   /** Additive sections need no version bump. Their owning codecs validate unknown input. */
   notes?: MapNotes;

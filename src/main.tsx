@@ -47,4 +47,12 @@ document.documentElement.style.background = PLATE;
 // A visit with this build's files cached registers the faces before the first render, decided while
 // the locale loads; a cold visit's asset run registers them once its art has arrived. The AVIF probe
 // answers before the first render too, so the item pictures' atlases load in the one format this engine reads.
-mountApp(document.getElementById('root')!, <App />, Promise.all([registerFontsIfWarm(), probeAvif()]));
+const appRoot = document.getElementById('root')!;
+const assetsReady = Promise.all([registerFontsIfWarm(), probeAvif()]);
+if (import.meta.env.MODE === 'lan' && new URLSearchParams(location.search).get('editor') !== '1') {
+  void import('./ui/app/LanViewer').then(({ default: LanViewer }) => {
+    mountApp(appRoot, <LanViewer />, assetsReady);
+  });
+} else {
+  mountApp(appRoot, <App />, assetsReady);
+}

@@ -56,7 +56,7 @@ export function jobLoopDeps(wiring: JobWiring): LoopDeps {
   return {
     adapter, model, capabilities, thinking,
     system: role === 'helper' ? helperSystemPrompt(system) : role === 'district' ? districtSystemPrompt(system) : system,
-    tools: wireSchemas(role === 'helper' ? { subagent: true } : role === 'district' ? { district: true } : undefined),
+    tools: wireSchemas({ subagent: role === 'helper', district: role === 'district', memory: !!toolDeps.memory }),
     executor,
     get oversight() { return wiring.oversight(); },
     // One log may carry turns of several models, so raw replay is decided per launch.

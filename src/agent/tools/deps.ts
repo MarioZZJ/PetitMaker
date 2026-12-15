@@ -13,6 +13,7 @@ type SelectedBlock = { kind: 'object'; id: string } | { kind: 'terrain'; x: numb
 export interface SnapshotOptions { notes?: boolean }
 
 export interface AgentToolDeps {
+  memory?: import('../memory').JobMemory;
   getState(): GridState;
   /** Resolves catalog names for human-facing approval summaries. */
   catalogName?(id: string): string | undefined;

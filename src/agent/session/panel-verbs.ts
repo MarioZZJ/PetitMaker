@@ -39,10 +39,11 @@ function liveTakeBackFacts(): TakeBackFacts | undefined {
   if (undoDepth === undefined) return undefined;
   const session = useAgentSession.getState();
   const view = panelView(session);
+  const state = useEditorStore.getState();
   return {
     running: !session.restored && PHASE_TRAITS[view.phase].inFlight,
     undoDepth,
-    ...jobsByMap(recordsOf(view), useEditorStore.getState().gridState?.template.id),
+    ...jobsByMap(recordsOf(view), state.gridState?.designId ?? state.gridState?.template.id),
   };
 }
 

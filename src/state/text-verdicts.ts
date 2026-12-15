@@ -5,6 +5,7 @@
  * is never drawn or handed on. Verdicts are not persisted: a reload checks the text again.
  */
 import { createSignal } from '../core/base/signal';
+import { PERSONAL } from '../platform/build/personal';
 import type { CustomTag } from '../core/model/annotations';
 import type { GridState } from '../core/model/types';
 
@@ -15,18 +16,19 @@ type TextVerdict = 'approved' | 'refused' | 'unchecked';
 
 /** The check's verdict on exactly `text`. */
 export function textVerdict(text: string): TextVerdict {
+  if (PERSONAL) return 'approved';
   const approved = verdicts.get(text);
   return approved === undefined ? 'unchecked' : approved ? 'approved' : 'refused';
 }
 
 /** Whether the check has approved exactly `text`. */
 export function textApproved(text: string): boolean {
-  return verdicts.get(text) === true;
+  return PERSONAL || verdicts.get(text) === true;
 }
 
 /** Whether the check has answered for exactly `text`. */
 export function textVerdictKnown(text: string): boolean {
-  return verdicts.has(text);
+  return PERSONAL || verdicts.has(text);
 }
 
 /** The tags among `tags` whose text the check approved, in order: the ones a surface may show. */

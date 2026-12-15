@@ -85,6 +85,12 @@ function actionValue(arg: CommandArg, value: unknown, t: Translate): string {
 
 /** Arguments worth reviewing before a map operation. */
 const DESCRIBERS: { [N in ToolName]?: Describer<N> } = {
+  read_memory: (i, t) => t(i.scope === 'global' ? 'agent.memory_global' : 'agent.memory_project'),
+  update_memory: (i, t) => {
+    const scope = t(i.scope === 'global' ? 'agent.memory_global' : 'agent.memory_project');
+    const change = i.match === undefined ? i.text : `「${i.match}」 → 「${i.text ?? ''}」`;
+    return `${scope} · ${change ?? ''}`;
+  },
   set_annotation: (i, t) => {
     const kind = ({ zone: 'annot.layer', chip: 'annot.chip', route: 'annot.route', measure: 'annot.measure' } as Partial<Record<string, I18nKey>>)[String(i.kind)];
     const preset = ANNOTATION_TAGS.find((tag) => tag.id === i.tag);
@@ -195,6 +201,7 @@ export function describeToolArgs(call: Pick<ToolCall, 'name' | 'input'>, t: Tran
   if (d) {
     try {
       const detail = d(input as Args<ToolName>, t, names);
+      if (call.name === 'update_memory') return detail;
       return /NaN|Infinity|undefined/.test(detail) ? undefined : displayAgentText(detail, t);
     } catch {
       /* Invalid arguments receive the localized operation name. */

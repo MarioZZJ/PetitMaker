@@ -31,6 +31,8 @@ import { buildMapContext, type AgentToolDeps } from '../tools';
 import { regionBounds } from '../../core/grid/rect';
 import { jobLoopDeps } from './job-deps';
 import { screenText } from './screen';
+import { openJobMemory } from '../memory';
+import { PERSONAL } from '../../platform/build/personal';
 import type { SessionPort } from './session-port';
 
 export interface RunnerConfig {
@@ -53,6 +55,15 @@ export interface RunnerConfig {
 }
 
 const KEY_HELD: KeyStanding = { connected: true };
+
+function localMagpie(cfg: RunnerConfig): boolean {
+  return PERSONAL && cfg.providerId === 'custom' && cfg.customBaseUrl === location.origin + '/magpie/v1';
+}
+
+function contextId(cfg: RunnerConfig, deps: AgentToolDeps): string | undefined {
+  const id = deps.getState().designId;
+  return id ? id + (localMagpie(cfg) ? '/magpie' : '/other') : undefined;
+}
 
 /**
  * The connection a running job is bound to, as its launch froze it. Every turn of a job reaches the
@@ -154,28 +165,52 @@ export function createRunner(cfg: RunnerConfig): {
       ...(cfg.region !== undefined ? { region: cfg.region } : {}),
     };
     const promptOpts = cfg.uiLocale !== undefined ? { uiLocale: cfg.uiLocale } : {};
-    const system = buildSystemPrompt(cfg.registry, promptOpts);
-    // `runner-host.ts` mutates this config in place, so a changed oversight tier applies to the next
-    // write of the running job.
-    const loopDeps: LoopDeps = Object.assign(jobLoopDeps({
-      toolDeps, adapter, model: cfg.model, capabilities, thinking, system,
-      oversight: () => cfg.oversight, signal: controller.signal, log,
-      onChildProgress: (callId, p) => {
-        if (session.log() === log) session.setChildLive(callId, p);
-      },
-    }), {
-      // The user's words meet the export content check before any provider does.
-      screen: (text: string) => screenText(text, cfg.uiLocale),
-      sleep: sleeper.sleep,
-      // The turn as it arrives. Everything the panel shows while a turn is in flight comes through
-      // here: the loop appends nothing until the turn closes, so without this the phase never
-      // leaves `thinking`, the assistant's sentence appears only once it is finished, and a tool
-      // call shows no row until its result lands. The loop nulls it at every exit of its own.
-      onLive: (parts: Parameters<NonNullable<LoopDeps['onLive']>>[0]) => {
-        if (session.log() === log) session.setLive(parts);
-      },
-    });
-    inflight = runJob(log, loopDeps)
+    const basePrompt = buildSystemPrompt(cfg.registry, promptOpts);
+    const model = cfg.model;
+    const memoryId = localMagpie(cfg) ? toolDeps.getState().designId : undefined;
+    const expectedContext = contextId(cfg, toolDeps);
+    async function begin(): Promise<JobOutcome | 'paused'> {
+      const order = log.events.slice().reverse().find((event) => event.kind === 'order');
+      if (order?.kind === 'order' && order.contextId && order.contextId !== expectedContext) {
+        append(log, { kind: 'jobEnd', outcome: 'aborted', stoppedBy: MAP_LEFT, undoIndex: toolDeps.getExecutor().historyDepth() });
+        return 'aborted';
+      }
+      let system = basePrompt;
+      if (memoryId) {
+        try {
+          const memory = await openJobMemory(memoryId, controller.signal);
+          system += '\n\n' + memory.prompt;
+          toolDeps.memory = memory.tools;
+        } catch {
+          system += '\n\n# DESIGN MEMORY\nThe local notes could not be loaded. Tell the user the notes are unavailable. Never claim to have read or updated them.';
+        }
+      }
+      return runJob(log, makeLoopDeps(system));
+    }
+
+    function makeLoopDeps(system: string): LoopDeps {
+      // `runner-host.ts` mutates this config in place, so a changed oversight tier applies to the next
+      // write of the running job.
+      return Object.assign(jobLoopDeps({
+        toolDeps, adapter, model, capabilities, thinking, system,
+        oversight: () => cfg.oversight, signal: controller.signal, log,
+        onChildProgress: (callId, p) => {
+          if (session.log() === log) session.setChildLive(callId, p);
+        },
+      }), {
+        // The user's words meet the export content check before any provider does.
+        screen: (text: string) => screenText(text, cfg.uiLocale),
+        sleep: sleeper.sleep,
+        // The turn as it arrives. Everything the panel shows while a turn is in flight comes through
+        // here: the loop appends nothing until the turn closes, so without this the phase never
+        // leaves `thinking`, the assistant's sentence appears only once it is finished, and a tool
+        // call shows no row until its result lands. The loop nulls it at every exit of its own.
+        onLive: (parts: Parameters<NonNullable<LoopDeps['onLive']>>[0]) => {
+          if (session.log() === log) session.setLive(parts);
+        },
+      });
+    }
+    inflight = begin()
       .then((outcome) => {
         if (outcome === 'done') cancelReply = suggestReply(session, log, adapter, replyConnection);
         return outcome;
@@ -248,9 +283,9 @@ export function createRunner(cfg: RunnerConfig): {
       const mapContext = buildMapContext(toolDeps.getState(), toolDeps.getRegion(), toolDeps);
       const region = regionBounds(toolDeps.getRegion());
       // The map the order is filed against, stamped at submission for the panel's rollback guard.
-      const mapId = toolDeps.getState().template.id;
+      const mapId = toolDeps.getState().designId ?? toolDeps.getState().template.id;
       const result = submitComposer(log, phase, trimmed, {
-        mapContext, ...(region ? { region } : {}), ...(mapId ? { mapId } : {}),
+        mapContext, ...(region ? { region } : {}), ...(mapId ? { mapId } : {}), contextId: contextId(cfg, toolDeps),
       });
       if (result.startsJob) launch(toolDeps);
       return;

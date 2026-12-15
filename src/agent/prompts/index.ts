@@ -26,6 +26,7 @@ import { isLocale, type Locale } from '../../core/model/locale';
 import { LOCALE_INFO } from '../../i18n/locale-info';
 import { localizedName } from '../../i18n/context';
 import { fillTokens } from '../../core/base/text';
+import { PERSONAL } from '../../platform/build/personal';
 
 import identity from './01-identity.md?raw';
 import rulesSection from './02-rules.md?raw';
@@ -99,8 +100,11 @@ export function buildSystemPrompt(registry: RuleDispatcher, opts?: { uiLocale?: 
     fillTokens(catalogSection, { catalog, chunk: String(CHUNK_SIZE), limit: String(CHUNK_LOAD_LIMIT) }),
     designPrinciples,
     fillTokens(recipes, { supportWindow: String(BASE_SUPPORT.window), supportFrom: String(BASE_SUPPORT.fromLayer) }),
-    trust,
-    contentPolicy,
+    fillTokens(trust, {
+      audience: PERSONAL ? '' : ' and make content suitable for a family audience; the content policy section below lists what to decline and how',
+      exportChecks: PERSONAL ? '' : ' An allowed tool result or completed model response is not proof that content passed export checks; the application performs those checks separately.',
+    }),
+    ...(PERSONAL ? [] : [contentPolicy]),
     // An elevation comfortably past the ceiling, for the example of an impossible request.
     fillTokens(workflow, { elevBeyond: String(ELEVATION_MAX + 4), fixedFeatures: fixedFeatures() }),
   ];

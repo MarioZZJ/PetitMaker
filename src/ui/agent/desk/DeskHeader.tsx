@@ -51,6 +51,8 @@ interface DeskHeaderProps {
   onRetryNow?: () => void;
   /** The gear: one press back to the connection surface. */
   onManage?: () => void;
+  onMemory?: () => void;
+  onWorkspace?: () => void;
   /** Whether that surface is what the panel is showing right now, which lights the gear and turns
    *  the card into the connection's own face. */
   managing?: boolean;
@@ -95,6 +97,8 @@ export function DeskHeader({
   onResume,
   onRetryNow,
   onManage,
+  onMemory,
+  onWorkspace,
   managing = false,
   connectionMeta,
   keyRefusal,
@@ -173,6 +177,8 @@ export function DeskHeader({
         else if (act === 'resume') onResume?.();
       }}
       onManage={onManage}
+      onMemory={onMemory}
+      onWorkspace={onWorkspace}
       onRetryNow={onRetryNow}
       onCardAct={onCardAct}
     />

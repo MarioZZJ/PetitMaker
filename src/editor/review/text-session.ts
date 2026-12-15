@@ -80,11 +80,12 @@ export function createTextReviewSession(): TextReviewSession {
     const key = textReviewKey(parts);
     const current = heard?.key === key ? heard : null;
     const result = current?.result ?? reviewer.resultFor(key);
-    const allowed = open && !composing && (!parts.length || result?.allowed === true);
+    const needsReview = automaticTextReview && parts.length > 0;
+    const allowed = open && !composing && (!needsReview || result?.allowed === true);
     const issue = open ? current?.issue ?? (result && !result.allowed ? result : null) : null;
     const awaitsCommit = textReviewAtCommit && !committed;
     // Unchecked text that waits for its commit is not pending until the commit starts its check.
-    const pending = open && parts.length > 0 && !result && !current?.issue && !current?.paused
+    const pending = open && needsReview && !result && !current?.issue && !current?.paused
       && (!awaitsCommit || current?.progress !== undefined);
     return {
       allowed,
@@ -123,7 +124,7 @@ export function createTextReviewSession(): TextReviewSession {
         say(null);
         return;
       }
-      if (!input.composing && input.parts.length && (!textReviewAtCommit || input.committed)) {
+      if (automaticTextReview && !input.composing && input.parts.length && (!textReviewAtCommit || input.committed)) {
         const timer = setTimeout(() => {
           scheduled = null;
           void check([...input.parts]).catch(() => undefined);

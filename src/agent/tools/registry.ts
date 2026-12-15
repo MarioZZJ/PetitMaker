@@ -5,6 +5,7 @@
  */
 import { getAnnotationsTool, removeAnnotationTool, setAnnotationTool } from './annotations';
 import { listAppActionsTool, runAppActionTool } from './app-actions';
+import { readMemoryTool, updateMemoryTool } from './memory';
 import { argError } from './feedback';
 import { copyAreaTool, mirrorAreaTool, replaceObjectsTool } from './pattern';
 import { placeSetTool } from './furnish';
@@ -44,6 +45,8 @@ export const TOOLS = {
   update_plan: updatePlanTool,
   list_app_actions: listAppActionsTool,
   run_app_action: runAppActionTool,
+  read_memory: readMemoryTool,
+  update_memory: updateMemoryTool,
   suggest_reply: suggestReplyTool,
   paint_terrain: paintTerrainTool,
   erase_terrain: eraseTerrainTool,
@@ -141,9 +144,10 @@ export function toolFacts(deps: AgentToolDeps): ToolFacts {
 }
 
 /** The schemas a provider is sent at the requested execution depth. */
-export function wireSchemas(opts?: { subagent?: boolean; district?: boolean }): { name: string; description: string; parameters: Record<string, unknown> }[] {
+export function wireSchemas(opts?: { subagent?: boolean; district?: boolean; memory?: boolean }): { name: string; description: string; parameters: Record<string, unknown> }[] {
   const schemas = opts?.subagent ? SUBAGENT_TOOL_SCHEMAS : opts?.district ? DISTRICT_TOOL_SCHEMAS : TOOL_SCHEMAS;
-  return schemas.map((s) => ({ name: s.name, description: s.description, parameters: s.inputSchema }));
+  return schemas.filter((s) => opts?.memory || (s.name !== 'read_memory' && s.name !== 'update_memory'))
+    .map((s) => ({ name: s.name, description: s.description, parameters: s.inputSchema }));
 }
 
 /** A call's arguments checked against its tool's schema before anything runs: the accepted

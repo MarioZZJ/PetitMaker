@@ -1,0 +1,117 @@
+.lan-viewer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(1px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  background: #fdfbe0;
+  color: #544833;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.lan-viewer header,
+.lan-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px clamp(10px, 3vw, 28px);
+}
+
+.lan-viewer header { border-bottom: 1px solid #dedcc1; }
+.lan-info { position: relative; flex: 1; min-width: 0; min-height: 42px; }
+.lan-info label { display: flex; align-items: center; gap: 5px; }
+.lan-info label svg { flex: none; }
+.lan-info strong { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lan-info:focus-within { outline: 2px solid #b3541e; border-radius: 6px; }
+.lan-info select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  opacity: 0;
+}
+
+.lan-info small {
+  display: block;
+  pointer-events: none;
+  color: #826042;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lan-info .lan-error { color: #a23c27; }
+.lan-viewer button, .lan-viewer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.lan-viewer a { font-size: 14px; padding: 0 4px; }
+.lan-viewer header button { background: #edeacb; border-radius: 50%; }
+.lan-viewer button[aria-pressed="true"], .lan-message button { background: #ffda7e; }
+.lan-viewer button:disabled { opacity: .45; }
+@media (prefers-reduced-motion: no-preference) {
+  .lan-viewer header button:disabled svg { animation: lan-refresh 1s linear infinite; }
+}
+@keyframes lan-refresh { to { transform: rotate(-1turn); } }
+.lan-viewer button:enabled:active, .lan-viewer a:active { background: #e5dcaa; }
+.lan-viewer :focus-visible { outline: 2px solid #b3541e; outline-offset: 1px; }
+
+.lan-stage { position: relative; overflow: hidden; }
+.lan-map { position: absolute; inset: 0; }
+.lan-controls { justify-content: center; gap: clamp(2px, 1vw, 10px); border-top: 1px solid #dedcc1; }
+.lan-controls span { height: 22px; width: 1px; background: #dedcc1; margin: 0 6px; }
+.lan-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  margin: auto;
+  max-width: 18em;
+  height: fit-content;
+  max-height: 100%;
+  padding: 0 18px;
+  overflow: auto;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.lan-message strong { font-size: 19px; }
+@media (max-height: 480px) and (min-width: 560px) {
+  .lan-viewer { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(1px, 1fr); }
+  .lan-controls { grid-row: 1; grid-column: 2; border-top: none; border-bottom: 1px solid #dedcc1; }
+  .lan-viewer header, .lan-controls { padding: 4px 10px; }
+  .lan-stage { grid-column: 1 / -1; }
+}
+
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) {
+  .lan-controls { gap: 2px; padding-left: 0; }
+  .lan-controls span, .lan-viewer a svg { display: none; }
+}
+
+@media (max-width: 340px) {
+  .lan-viewer header, .lan-controls { padding-inline: 5px; gap: 2px; }
+  .lan-viewer a svg, .lan-controls span { display: none; }
+  .lan-controls button { min-width: 38px; padding: 0 6px; }
+}

@@ -328,7 +328,7 @@ async function delegateTask(
 export function createExecutor(
   deps: AgentToolDeps, opts?: { subagent?: boolean; district?: boolean; delegate?: DelegateOpts; team?: Team },
 ): ToolExecutor {
-  const allowed = new Set(wireSchemas(opts).map((s) => s.name));
+  const allowed = new Set(wireSchemas({ ...opts, memory: !!deps.memory }).map((s) => s.name));
   // Delegation runs only where a delegate context was supplied.
   if (!opts?.delegate) allowed.delete(PROTOCOL.delegate);
   // One team for the whole job: a district lead's helpers take their turns with everyone else's.

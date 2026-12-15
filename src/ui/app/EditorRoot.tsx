@@ -23,6 +23,7 @@ import { AnnotationEditor } from '../chrome/floating/AnnotationEditor';
 import { ContextMenu } from '../chrome/floating/ContextMenu';
 import { HoldRing } from '../chrome/floating/HoldRing';
 import { installEditorSession } from '../../editor/session/install';
+import { PERSONAL } from '../../platform/build/personal';
 import { SUPPORTS_ASSISTANT } from '../../platform/build/edition';
 import { assistantJobRunning, clearAssistantSession, watchRestoredSession } from '../shell/edition-surfaces';
 import { installInstalledImmersive } from '../../platform/device/installed-immersive';
@@ -67,6 +68,15 @@ export function EditorRoot({ dockRef, splashActive, plane, beforeToasts, notices
   }), []);
   // The assistant's session follows the map through a restore, where the edition has one.
   useEffect(() => (SUPPORTS_ASSISTANT ? watchRestoredSession() : undefined), []);
+  useEffect(() => {
+    if (!PERSONAL) return;
+    let disposed = false;
+    let stop: (() => void) | undefined;
+    void import('../../agent/workspace').then(({ watchWorkspace }) => {
+      if (!disposed) stop = watchWorkspace();
+    });
+    return () => { disposed = true; stop?.(); };
+  }, []);
   useEffect(() => installInstalledImmersive(), []);
   // The Framer/DOM gate takes the effective value the session publishes for every gate.
   const reducedMotion = useMotionEnabled();

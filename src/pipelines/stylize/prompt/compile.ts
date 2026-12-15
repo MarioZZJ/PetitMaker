@@ -6,6 +6,8 @@
  */
 import { CUSTOM_DIRECTION_ID, STYLE_PACKS, type DirectionId } from '../presets';
 import { BASE_CONTRACT, CUSTOM_PROMPT_MAX } from './contract';
+import { fillTokens } from '../../../core/base/text';
+import { PERSONAL } from '../../../platform/build/personal';
 import { quotePromptData } from '../../../platform/remote/prompt-data';
 import trust from './trust.md?raw';
 import policy from './policy.md?raw';
@@ -13,8 +15,12 @@ import judge from './judge.md?raw';
 import { LEGEND_WORDS } from '../control/legend';
 import type { ImageRole } from '../dialects/types';
 
-/** Boundaries and content policy travel together: Gemini receives them as the system instruction, other dialects inline. */
-export const STYLIZE_TRUST = `${trust.trim()}\n\n${policy.trim()}`;
+const boundaries = fillTokens(trust.trim(), {
+  illustration: PERSONAL ? 'an illustration' : 'a family-friendly illustration',
+  policyReference: PERSONAL ? '' : ' and the content policy below',
+});
+/** Gemini receives these instructions as its system instruction, other dialects inline. */
+export const STYLIZE_TRUST = PERSONAL ? boundaries : `${boundaries}\n\n${policy.trim()}`;
 /** What a judge call is told to look for; a dialect that judges sends it as its instructions. */
 export const JUDGE_INSTRUCTIONS = judge.trim();
 const MAX_VISUAL_FEEDBACK = 6;

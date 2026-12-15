@@ -50,6 +50,21 @@ interface Tagged {
   context?: number;
 }
 
+/** Keep the visible history intact while isolating provider requests after a design/connection switch. */
+export function replayEvents(log: SessionLog): readonly SessionEvent[] {
+  const events = eventsOf(log);
+  let first: number | undefined;
+  let contextId: string | undefined;
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i]!;
+    if (e.kind !== 'order') continue;
+    if (first !== undefined && contextId !== e.contextId) return events.slice(first);
+    first = i;
+    contextId = e.contextId;
+  }
+  return events;
+}
+
 /** Projects the log into a replay-safe, compacted and budgeted provider message sequence. */
 export function deriveMessages(log: SessionLog, opts: ProjectOptions): ProviderMessage[] {
   return projectRequest(log, opts).messages;
@@ -59,7 +74,8 @@ export function deriveMessages(log: SessionLog, opts: ProjectOptions): ProviderM
  *  the budget trims it, which is what compaction is decided on. */
 export function projectRequest(log: SessionLog, opts: ProjectOptions): { messages: ProviderMessage[]; total: number } {
   const { beforeSeq } = opts;
-  const events = beforeSeq === undefined ? eventsOf(log) : eventsOf(log).filter((e) => e.kind === 'compaction' || e.seq < beforeSeq);
+  const replay = replayEvents(log);
+  const events = beforeSeq === undefined ? replay : replay.filter((e) => e.kind === 'compaction' || e.seq < beforeSeq);
   const tagged = buildTagged(events, opts.maxTurns);
   const groups = groupBy(tagged);
   const { windowed, total } = applyBudget(groups, opts, measuredTotal(log, tagged, opts));

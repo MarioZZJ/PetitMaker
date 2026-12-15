@@ -137,7 +137,7 @@ function totalsOf(ops: readonly OpRow[]): OpTotals {
   for (const op of ops) {
     totals.cells += op.detail?.cells ?? 0;
     totals.objects += op.detail?.objects ?? 0;
-    if (op.isRead) totals.reads += 1;
+    if (op.isRead && op.name !== 'read_memory' && op.name !== 'update_memory') totals.reads += 1;
   }
   return totals;
 }

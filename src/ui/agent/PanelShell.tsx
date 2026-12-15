@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotionConfig, useTransform } from 'framer-motion';
 import { composerRoute, rolledBackSeqs, signIn, type RepairAct } from '../../agent/panel';
+import { currentDesignId } from '../../agent/memory';
+import { PERSONAL } from '../../platform/build/personal';
 import { useT } from '../../i18n/context';
 import { helpTargetAttr } from '../session/help-targets';
 import { framerMotion } from '../design/motion';
@@ -19,6 +21,8 @@ import { DOCK_CHROME_W } from '../shell/panel-frame';
 import { zoneEnter } from './parts/panel-parts';
 import { setDeskSeat, setPanelCarriage } from './character/seat';
 import { Composer } from './composer/Composer';
+import { MemoryDialog } from './MemoryDialog';
+import { WorkspaceDialog } from './WorkspaceDialog';
 import { DeskHeader } from './desk/DeskHeader';
 import {
   dockedStyle, JOB_ZONE_STYLE, jobZoneFloor, knobCarry, panelStyle, panelVariants, PLATE_HOLDER, plateVariants,
@@ -63,6 +67,9 @@ export function PanelShell({ panel, connection, records = {}, region: area = {},
   // Help figures draw the panel without taking over the live character's seams.
   const previewPose = useUiPreviewPose();
   const pictured = previewPose !== null;
+  const showPersonalTools = PERSONAL && !pictured;
+  const [memoryId, setMemoryId] = useState<string | null>(null);
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const plateRef = useRef<HTMLDivElement>(null);
   const jobZoneRef = useRef<HTMLDivElement>(null);
   const setupRef = useRef<SetupHandle>(null);
@@ -269,6 +276,8 @@ export function PanelShell({ panel, connection, records = {}, region: area = {},
               onResume={() => onResume?.()}
               onCardAct={repair}
               onManage={() => dispatch({ type: 'manage' })}
+              onMemory={showPersonalTools ? () => setMemoryId(currentDesignId()) : undefined}
+              onWorkspace={showPersonalTools ? () => setWorkspaceId(currentDesignId()) : undefined}
               managing={managing}
               {...(opened ? { readingRecord: pictures.recordStamp?.(opened) ?? '' } : {})}
               helper={panel.lane !== undefined}
@@ -345,6 +354,8 @@ export function PanelShell({ panel, connection, records = {}, region: area = {},
           )}
         </AnimatePresence>
       </motion.div>
+      {showPersonalTools && <MemoryDialog id={memoryId} onClose={() => setMemoryId(null)} />}
+      {showPersonalTools && <WorkspaceDialog id={workspaceId} onClose={() => setWorkspaceId(null)} />}
     </AwayOwner>
   );
 }

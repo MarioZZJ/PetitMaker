@@ -2,10 +2,10 @@
  *  assistant-written recap. `deriveMessages` already starts its replay at the latest such event
  *  (project-messages.ts), so a second compaction summarizes forward from the first's boundary
  *  with no special-casing here: the request it builds naturally carries the prior summary. */
-import { append, eventsOf, type SessionLog } from './log';
+import { append, type SessionLog } from './log';
 import { automaticSummary, ledgerMessage, mapLedger } from './nudges';
 import SUMMARY_SYSTEM from '../prompts/10-summary.md?raw';
-import { deriveMessages, latestCompaction } from './project-messages';
+import { deriveMessages, latestCompaction, replayEvents } from './project-messages';
 import { jobEvents } from './job-reads';
 import { withIdleTimeout } from './stream-idle';
 import type { SessionEvent } from './types';
@@ -127,7 +127,7 @@ export async function compact(
   log: SessionLog,
   deps: { adapter: Adapter; model: string; budgetTokens: number; signal: AbortSignal; estimate: (s: string) => number },
 ): Promise<boolean> {
-  const events = eventsOf(log);
+  const events = replayEvents(log);
   const base = latestCompaction(events)?.retainedFromSeq ?? 0;
   const window = events.filter((e) => e.seq >= base && e.kind !== 'compaction');
   if (window.length === 0) return false;

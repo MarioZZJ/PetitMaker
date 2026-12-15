@@ -2,12 +2,14 @@ import type { MapRaster, MapReview } from './types';
 export type { MapRaster, MapReview } from './types';
 import { createWorkerClient } from '../../../platform/async/worker-client';
 import { throwIfAborted } from '../../../platform/async/abort';
+import { PERSONAL } from '../../../platform/build/personal';
 import type { MapReviewReply, MapReviewRequest } from './review.worker';
 import { mapCheckAssetBase } from './assets';
 
 /** Each job owns its inference workers; no map pixels, OCR text or verdicts are persisted. */
 export async function reviewMap(views: MapRaster[], signal: AbortSignal): Promise<MapReview> {
   throwIfAborted(signal);
+  if (PERSONAL) return { status: 'clear' };
   if (!views.length || typeof Worker === 'undefined') return { status: 'unavailable' };
   const client = createWorkerClient<MapReviewRequest, MapReviewReply>({
     spawn: () => new Worker(new URL('./review.worker.ts', import.meta.url), { type: 'module' }),

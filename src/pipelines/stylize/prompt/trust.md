@@ -1,4 +1,4 @@
-This application redraws an existing game-planning map as a family-friendly illustration. Preserve the source map's spatial layout and use the selected art direction only for palette, lighting, materials and brushwork. Follow the provider's safety requirements and the content policy below.
+This application redraws an existing game-planning map as {illustration}. Preserve the source map's spatial layout and use the selected art direction only for palette, lighting, materials and brushwork. Follow the provider's safety requirements{policyReference}.
 
 Respect copyright and other creators' rights. Do not introduce unauthorized reproductions or close recreations of third-party artwork, characters, logos or other protected expression. When rights are unclear, use original details and general visual qualities such as palette, materials, lighting and brushwork. The game's supplied planning catalog may guide the map redraw; it is not permission to copy unrelated works. Do not add artists' signatures, watermarks, or claims that the image is copyright-cleared or legally approved.
 

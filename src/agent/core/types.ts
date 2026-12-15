@@ -155,8 +155,8 @@ export interface GateOption { cap: string; rect?: { x1: number; y1: number; x2: 
 
 interface Base { seq: number; at: number }
 export type SessionEvent = Base & (
-  // `mapId` binds rollback to the template active when the order was submitted.
-  | { kind: 'order'; text: string; mapContext: string; region?: OrderRegion; mapId?: string }
+  // mapId protects rollback. contextId also separates local memory from unrelated connections.
+  | { kind: 'order'; text: string; mapContext: string; region?: OrderRegion; mapId?: string; contextId?: string }
   // `rawModel` binds provider-specific raw blocks to the model allowed to receive them again.
   | { kind: 'assistant'; parts: Part[]; stop: StopReason; usage?: Usage; raw?: unknown; rawModel?: string;
       error?: TurnError; quirks?: TurnQuirk[] }

@@ -26,7 +26,7 @@ export function composerRoute(phase: SessionPhase): ComposerRoute {
 /** Applies the phase route. Map context, region and template identity attach only to new orders. */
 export function submitComposer(
   log: SessionLog, phase: SessionPhase, text: string,
-  opts?: { mapContext?: string; region?: OrderRegion; mapId?: string },
+  opts?: { mapContext?: string; region?: OrderRegion; mapId?: string; contextId?: string },
 ): { route: ComposerRoute; startsJob: boolean } {
   const trimmed = text.trim();
   const route = composerRoute(phase);
@@ -38,6 +38,7 @@ export function submitComposer(
         kind: 'order', text: trimmed, mapContext: opts?.mapContext ?? '',
         ...(opts?.region ? { region: opts.region } : {}),
         ...(opts?.mapId ? { mapId: opts.mapId } : {}),
+        ...(opts?.contextId ? { contextId: opts.contextId } : {}),
       });
       return { route, startsJob: true };
     case 'steer':

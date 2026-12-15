@@ -129,6 +129,7 @@ export function AnswerPaper({
   const asking = stamp === 'asking';
   const spec = STAMP_SPEC[stamp];
   const n = readCount(job);
+  const notes = job.ops.filter((op) => op.status === 'ok' && (op.name === 'read_memory' || op.name === 'update_memory'));
   const words = job.summary?.trim();
   const marks = job.thought?.marks ?? [];
   const openThoughts = useToggleSet<number>();
@@ -150,6 +151,14 @@ export function AnswerPaper({
       </span>
 
       <div data-testid="answer-order" style={ORDER}>{job.orderText}</div>
+
+      {notes.map((op) => (
+        <span key={op.callId} style={READS}>
+          <Icon id="pw-note" size={12} />
+          {t(op.name === 'update_memory' ? 'agent.verb_update_memory' : 'agent.verb_read_memory')}
+          {' · '}{t(op.input?.scope === 'global' ? 'agent.memory_global' : 'agent.memory_project')}
+        </span>
+      ))}
 
       {n > 0 && (
         <span data-testid="answer-reads" style={READS}>

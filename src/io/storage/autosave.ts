@@ -213,5 +213,6 @@ function readAutosave(): RestoredAutosave | null {
 /** An empty edited map is worth restoring when it still carries undo history. */
 export function readRestorableAutosave(): RestoredAutosave | null {
   const candidate = readAutosave();
-  return candidate && (autosaveWorthy(candidate.state) || candidate.history?.length) ? candidate : null;
+  // A saved personal design can have project notes even before its first brush stroke.
+  return candidate && (candidate.state.designId || autosaveWorthy(candidate.state) || candidate.history?.length) ? candidate : null;
 }

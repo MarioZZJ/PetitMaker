@@ -5,6 +5,7 @@
 // (`edition-review.ts:automaticExportReview`) never starts one and lets the preview through, since
 // its export notice asks for the player's own review.
 import { createSignal } from '../../core/base/signal';
+import { PERSONAL } from '../../platform/build/personal';
 import { automaticExportReview, liveMapCheck } from './edition-review';
 import type { MapReview } from './map-review';
 
@@ -84,6 +85,8 @@ export function createMapReviewSession(): MapReviewSession {
   };
 
   const check = (): Promise<MapReview> => {
+    // The save file requests a verdict even when automatic picture review is off.
+    if (PERSONAL) return Promise.resolve(CLEAR);
     if (!checker) return Promise.reject(new Error('This edition runs no automatic map check'));
     const input = watched;
     const map = input.map;

@@ -1,6 +1,7 @@
 import type { ReviewProgress, ReviewResult, TextPart } from './policy';
 import { createWorkerClient, WORKER_IDLE_MS } from '../../../platform/async/worker-client';
 import { throwIfAborted } from '../../../platform/async/abort';
+import { PERSONAL } from '../../../platform/build/personal';
 import type { TextReviewReply, TextReviewRequest } from './review.worker';
 import { ReviewTooLong, ReviewUnavailable, reviewOnThread, reviewTooLong } from './review-here';
 
@@ -24,7 +25,7 @@ export async function reviewText(
   parts: TextPart[], signal: AbortSignal, progress: (p: ReviewProgress) => void, lease?: ReviewWorkerLease,
 ): Promise<ReviewResult> {
   throwIfAborted(signal);
-  if (!parts.length) return { allowed: true };
+  if (PERSONAL || !parts.length) return { allowed: true };
   if (reviewTooLong(parts)) throw new ReviewTooLong();
   if (typeof Worker === 'undefined') return reviewOnThread(parts, signal, progress);
   const client = lease?.client ?? createWorkerClient<TextReviewRequest, TextReviewReply>({ spawn: spawnReviewWorker, idleMs: 0 });

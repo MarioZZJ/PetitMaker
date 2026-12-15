@@ -2,6 +2,7 @@
  *  the run comes near: the content check's as the share picture shows or a save first runs the check,
  *  the on-device illustration's as its window opens. */
 import { warmTier, type WarmTier } from '../../../platform/device/device-quality';
+import { PERSONAL } from '../../../platform/build/personal';
 import { prefetchIntoCache } from '../../../platform/async/http-cache';
 import { CONTENT_CHECK_WORKER_ENTRIES, mapCheckWarmUrls } from '../../../pipelines/moderation/map-facts';
 import { NEURAL_WORKER_ENTRY, neuralWarmUrls } from '../../../pipelines/stylize/file-facts';
@@ -25,6 +26,7 @@ async function windowFileUrls(kind: WindowFiles, tier: WarmTier): Promise<string
 /** Fetches `kind`'s files ahead of its first run, one at a time, once per page, so that run seldom
  *  waits; nothing where the warm schedule fetches nothing (saved data, a slow link). */
 export function prefetchWindowFiles(kind: WindowFiles): void {
+  if (kind === 'contentCheck' && PERSONAL) return;
   const tier = warmTier();
   if (tier === 'none' || tier === 'minimal' || windowFilesAsked.has(kind)) return;
   windowFilesAsked.add(kind);
